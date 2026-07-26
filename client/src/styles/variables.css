@@ -1,0 +1,36 @@
+:root{
+
+  /* Brand */
+
+  --color-primary:#7C3AED;
+  --color-secondary:#A855F7;
+  --color-accent:#22D3EE;
+
+  /* Background */
+
+  --bg-main:#09090B;
+  --bg-card:#111827;
+
+  /* Text */
+
+  --text-primary:#FFFFFF;
+  --text-secondary:#A1A1AA;
+
+  /* Border */
+
+  --border:#27272A;
+
+  /* Status */
+
+  --success:#22C55E;
+  --warning:#F59E0B;
+  --danger:#EF4444;
+
+  /* Radius */
+
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:24px;
+
+}
