@@ -1,14 +1,27 @@
 # Dependencies
 node_modules/
+client/node_modules/
+server/node_modules/
 
 # Environment variables
 .env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+server/.env
+server/.env.*
+!.env.example
 
 # Build output
 dist/
+client/dist/
+server/dist/
+build/
 
 # Logs
 *.log
+npm-debug.log*
 
 # VS Code
 .vscode/
@@ -16,3 +29,11 @@ dist/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Uploaded user files
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Test files
+server/test-page.png
+server/testGemini.js
