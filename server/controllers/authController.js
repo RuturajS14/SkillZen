@@ -6,6 +6,16 @@ const DailyGoal = require("../models/DailyGoal");
 const bcrypt = require("bcryptjs");
 const generateToken = require("../utils/generateToken");
 
+// Cookie configuration
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
 // Register User
 const registerUser = async (req, res) => {
   try {
@@ -35,31 +45,23 @@ const registerUser = async (req, res) => {
       password: hashedPassword,
     });
 
-    // Create default Coding Progress
     await CodingProgress.create({
       user: user._id,
     });
 
-    // Create default Resume
     await Resume.create({
       user: user._id,
     });
 
-    // Create default Daily Goal
     await DailyGoal.create({
       user: user._id,
     });
 
     const token = generateToken(user._id);
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("token", token, cookieOptions);
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Registration Successful",
       user: {
@@ -69,7 +71,9 @@ const registerUser = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Registration Error:", error.message);
+
+    return res.status(500).json({
       success: false,
       message: error.message,
     });
@@ -101,14 +105,9 @@ const loginUser = async (req, res) => {
 
     const token = generateToken(user._id);
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("token", token, cookieOptions);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Login Successful",
       user: {
@@ -118,7 +117,9 @@ const loginUser = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Login Error:", error.message);
+
+    return res.status(500).json({
       success: false,
       message: error.message,
     });
@@ -129,8 +130,8 @@ const loginUser = async (req, res) => {
 const logoutUser = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: false,
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
   });
 
   return res.status(200).json({
