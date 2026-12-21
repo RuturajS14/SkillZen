@@ -9,7 +9,7 @@ import Interview from "../pages/Interview/Interview";
 import Resume from "../pages/Resume/Resume";
 import CodingPage from "../pages/Coding/CodingPage";
 import A2ZTopicPage from "../pages/Coding/A2ZTopicPage";
-import Profile from "../pages/Profile/Profile";
+import Profile from "../pages/profile/Profile";
 
 function AppRoutes() {
   return (
