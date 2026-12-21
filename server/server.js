@@ -3,6 +3,9 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const dotenv = require("dotenv");
 
+dotenv.config();
+
+// Import Routes
 const authRoutes = require("./routes/authRoutes");
 const connectDB = require("./config/db");
 const dashboardRoutes = require("./routes/dashboardRoutes");
@@ -18,19 +21,30 @@ const a2zProblemRoutes = require("./routes/a2zProblemRoutes");
 const a2zSeedRoutes = require("./routes/a2zSeedRoutes");
 const a2zProgressRoutes = require("./routes/a2zProgressRoutes");
 
-dotenv.config();
-
-connectDB();
-
+// Initialize Express
 const app = express();
 
+// Connect MongoDB
+connectDB();
+
 // ==========================================
-// CORS
+// CORS CONFIGURATION
 // ==========================================
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
@@ -40,15 +54,17 @@ app.use(
 // ==========================================
 
 app.use(express.json());
+
 app.use(
   express.urlencoded({
     extended: true,
   })
 );
+
 app.use(cookieParser());
 
 // ==========================================
-// ROUTES
+// API ROUTES
 // ==========================================
 
 app.use("/api/auth", authRoutes);
@@ -71,28 +87,13 @@ app.use("/api/profile", profileRoutes);
 // STRIVER A2Z ROUTES
 // ==========================================
 
-// A2Z topics
-app.use(
-  "/api/a2z",
-  a2zRoutes
-);
+app.use("/api/a2z", a2zRoutes);
 
-// A2Z problems
-app.use(
-  "/api/a2z/problems",
-  a2zProblemRoutes
-);
+app.use("/api/a2z/problems", a2zProblemRoutes);
 
-// A2Z seed
-app.use(
-  "/api/a2z-seed",
-  a2zSeedRoutes
-);
+app.use("/api/a2z-seed", a2zSeedRoutes);
 
-app.use(
-  "/api/a2z/progress",
-  a2zProgressRoutes
-);
+app.use("/api/a2z/progress", a2zProgressRoutes);
 
 // ==========================================
 // TEST ROUTE
@@ -101,8 +102,7 @@ app.use(
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message:
-      "🚀 SkillZen API is running successfully!",
+    message: "🚀 SkillZen API is running successfully!",
   });
 });
 
@@ -112,20 +112,15 @@ app.get("/", (req, res) => {
 
 console.log(
   "Gemini Key:",
-  process.env.GEMINI_API_KEY
-    ? "Loaded ✅"
-    : "Missing ❌"
+  process.env.GEMINI_API_KEY ? "Loaded ✅" : "Missing ❌"
 );
 
 // ==========================================
 // SERVER
 // ==========================================
 
-const PORT =
-  process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(
-    `✅ Server running on port ${PORT}`
-  );
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`✅ SkillZen server running on port ${PORT}`);
 });
